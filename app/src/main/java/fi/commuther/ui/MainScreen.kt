@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -77,7 +78,7 @@ fun MainScreen(vm: MainViewModel) {
     // A pair keeps the order of the list, so swiping does not reshuffle the pages.
     val pages = vm.commutes.filter { it.id == current.id || it.id == current.pairedId }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().weight(0.36f)) {
             RouteMap(current.points, Modifier.fillMaxSize())
             Row(
@@ -124,7 +125,6 @@ fun MainScreen(vm: MainViewModel) {
 private fun CommutePanel(vm: MainViewModel, commute: Commute) {
     // Also runs when the app returns to the foreground, so times and forecasts stay current.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh(commute.id) }
-    LaunchedEffect(commute.id) { vm.refresh(commute.id) }
 
     val outlook = vm.outlooks[commute.id] ?: return
     var help by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -183,7 +183,7 @@ private fun CommutePanel(vm: MainViewModel, commute: Commute) {
             ride != null -> WeatherRows(ride, onHelp = { help = it }, onGraphs = { vm.open(Screen.Graphs) })
             outlook.loading -> CircularProgressIndicator(Modifier.padding(24.dp))
             else -> Text(
-                "FMI has no forecast this far ahead yet.",
+                "FMI has no forecast for this time yet.",
                 fontSize = 20.sp,
                 textAlign = TextAlign.Center,
             )

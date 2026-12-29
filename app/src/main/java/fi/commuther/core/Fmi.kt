@@ -107,12 +107,11 @@ fun parseFmi(input: InputStream): PointForecast {
         )
     }
 
-    val result = PointForecast(
+    // Empty series are normal for times past the end of the forecast.
+    return PointForecast(
         series("Temperature"),
         series("Precipitation1h"),
         series("WindSpeedMS"),
         series("WindDirection"),
     )
-    require(result.temperature.size > 0) { "FMI has no forecast for this place" }
-    return result
 }

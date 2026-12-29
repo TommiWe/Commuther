@@ -3,6 +3,7 @@ package fi.commuther.core
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
 
@@ -20,5 +21,19 @@ class LiveServiceTest {
         assertTrue("rain", forecast.rain.at(time) != null)
         assertTrue("wind speed", forecast.windSpeed.at(time) != null)
         assertTrue("wind direction", forecast.windFrom.directionAt(time) != null)
+    }
+
+    /** A Monday commute checked on Friday lies past the forecast; that must not count as an error. */
+    @Test
+    fun timesPastTheForecastGiveNoValues() {
+        assumeTrue(System.getenv("LIVE_TESTS") != null)
+        val from = Instant.now().plusSeconds(7 * 86400)
+        val url = fmiUrl(GeoPoint(60.18, 24.89), from, from.plusSeconds(3600))
+        val connection = URL(url).openConnection() as HttpURLConnection
+        println("Far future: HTTP ${connection.responseCode}")
+        val body = (connection.errorStream ?: connection.inputStream).readBytes().decodeToString()
+        println(body.take(1500))
+        assertTrue("status", connection.responseCode == 200)
+        assertTrue("no values", parseFmi(body.byteInputStream()).temperature.at(from) == null)
     }
 }
