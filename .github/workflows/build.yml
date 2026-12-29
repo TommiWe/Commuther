@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Test and build
+        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v5
+        with:
+          name: commuther-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+  # Tells apart a broken app from a weather or routing service that is down or has changed.
+  services:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Check the FMI forecast
+        run: ./gradlew testDebugUnitTest --tests '*LiveServiceTest' --info
+        env:
+          LIVE_TESTS: "1"
+      - name: Check the routing server
+        run: >
+          curl -sSf -A "Commuther/0.1 (https://github.com/TommiWe/Commuther)"
+          "https://routing.openstreetmap.de/routed-bike/route/v1/driving/24.83,60.186;24.96,60.205?overview=false"
