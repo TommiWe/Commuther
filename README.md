@@ -48,3 +48,4 @@ These free OpenStreetMap servers suit testing and light use, not a widely distri
 - `app/src/main/java/fi/commuther/data` – storage and network
 - `app/src/main/java/fi/commuther/ui` – screens
 - `app/src/test` – tests of the core: `./gradlew testDebugUnitTest`
+- `smoke/` – launches the app on an emulator and prints screenshots into the log (**Smoke test** workflow)
