@@ -56,17 +56,20 @@ fun GraphScreen(vm: MainViewModel) {
             val tail = outlook.rides.map { it?.tailwind }
             val light = outlook.rides.map { it?.daylight?.toDouble() }
 
+            // Ranges are chosen so that the four grid steps are round numbers.
+            val coldest = floor((temperature.low(0.0) - 1) / 2) * 2
+            val warmest = coldest + maxOf(1.0, ceil((temperature.high(5.0) + 1 - coldest) / 4)) * 4
             Chart(
                 "Temperature & rain",
                 times,
                 Line(
                     "Avg. temperature (°C)", TemperatureColor, temperature,
-                    floor(temperature.low(0.0) / 5) * 5 - 5, ceil(temperature.high(10.0) / 5) * 5 + 5,
+                    coldest, warmest,
                 ),
-                Line("Rain (mm)", RainColor, rain, 0.0, maxOf(1.0, ceil(rain.high(0.0))), "%.1f"),
+                Line("Rain (mm)", RainColor, rain, 0.0, maxOf(2.0, ceil(rain.high(0.0) / 2) * 2), "%.1f"),
             )
             Spacer(Modifier.height(24.dp))
-            val wind = maxOf(5.0, ceil(maxOf(-tail.low(0.0), tail.high(0.0))))
+            val wind = maxOf(4.0, ceil(maxOf(-tail.low(0.0), tail.high(0.0)) / 2) * 2)
             Chart(
                 "Tailwind & daylight",
                 times,
@@ -94,7 +97,7 @@ private fun Chart(title: String, times: List<String>, left: Line, right: Line) {
             }
             val side = 36.dp.toPx()
             val top = 24.dp.toPx()
-            val bottom = size.height - 30.dp.toPx()
+            val bottom = size.height - 34.dp.toPx()
             val width = size.width - 2 * side
             val count = times.size
             val step = if (count > 1) width / (count - 1) else 0f
@@ -130,7 +133,9 @@ private fun Chart(title: String, times: List<String>, left: Line, right: Line) {
                     if (i % every == 0) {
                         text.color = line.color.toArgb()
                         drawContext.canvas.nativeCanvas.drawText(
-                            String.format(Locale.ROOT, line.format, value), point.x, point.y + offset, text,
+                            String.format(Locale.ROOT, line.format, value), point.x,
+                            // Labels under the lowest points would run into the time axis.
+                            if (point.y + offset > bottom) point.y - 8.dp.toPx() else point.y + offset, text,
                         )
                     }
                     previous = point

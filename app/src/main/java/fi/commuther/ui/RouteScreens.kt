@@ -135,6 +135,7 @@ private fun dayName(day: Int) = DayOfWeek.of(day).getDisplayName(TextStyle.SHORT
 private fun daysText(days: Set<Int>) = when (days) {
     emptySet<Int>() -> "None"
     setOf(1, 2, 3, 4, 5) -> "Mon–Fri"
+    (1..7).toSet() -> "Every day"
     else -> days.sorted().joinToString(" ", transform = ::dayName)
 }
 

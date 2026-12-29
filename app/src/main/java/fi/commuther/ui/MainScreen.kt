@@ -80,7 +80,7 @@ fun MainScreen(vm: MainViewModel) {
 
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().weight(0.36f)) {
-            RouteMap(current.points, Modifier.fillMaxSize())
+            RouteMap(current.points, Modifier.fillMaxSize(), headroom = 0.8)
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,

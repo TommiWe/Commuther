@@ -33,6 +33,8 @@ fun RouteMap(
     modifier: Modifier = Modifier,
     markers: List<GeoPoint> = emptyList(),
     onTap: ((GeoPoint) -> Unit)? = null,
+    /** Share of the route's height to leave free above it, for controls laid over the map. */
+    headroom: Double = 0.0,
 ) {
     val shown = remember { arrayOfNulls<List<GeoPoint>>(1) }
     Box(modifier.clipToBounds()) {
@@ -77,7 +79,12 @@ fun RouteMap(
                 }
                 if (route.size >= 2 && shown[0] != route) {
                     shown[0] = route
-                    val box = BoundingBox.fromGeoPoints(route.map { it.osm() })
+                    val tight = BoundingBox.fromGeoPoints(route.map { it.osm() })
+                    // A flat east–west route still needs room, so use its width as a floor.
+                    val span = maxOf(tight.latNorth - tight.latSouth, (tight.lonEast - tight.lonWest) * 0.25)
+                    val box = BoundingBox(
+                        tight.latNorth + span * headroom, tight.lonEast, tight.latSouth, tight.lonWest,
+                    )
                     map.addOnFirstLayoutListener { _, _, _, _, _ -> map.zoomToBoundingBox(box, false, 60) }
                     if (map.width > 0) map.zoomToBoundingBox(box, false, 60)
                 }
