@@ -1,0 +1,15 @@
+name: Check published study
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [evaluation]
+    paths: [study/live_check.py, .github/workflows/live.yml]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && playwright install --with-deps chromium
+      - run: python study/live_check.py

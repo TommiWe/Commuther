@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Study days 2026</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 800px; padding: 16px; color: #1c1b1f; background: #fff; }
+    h1 { font-size: 24px; } h2 { font-size: 19px; margin: 28px 0 8px; border-top: 2px solid #ccc; padding-top: 12px; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart h3 { margin: 4px 0; font-size: 16px; }
+    .legend { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Weather on the study days</h1>
+  <p>First Monday of each month of 2026, as the app shows it for the study route. Ranges cover every departure time in the window, in 10 minute steps. Source: Finnish Meteorological Institute open data, observations, CC BY 4.0.</p>
+  <div id="content"></div>
+  <script src="data/weather.js"></script>
+  <script src="data/route.js"></script>
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+  <script src="weather.js"></script>
+</body>
+</html>
