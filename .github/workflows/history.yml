@@ -1,0 +1,28 @@
+name: Fetch study weather
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [evaluation]
+    paths: [study/fetch_history.py, .github/workflows/history.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 study/fetch_history.py
+      - name: Check that the browser may call FMI and the router
+        run: |
+          curl -sS -D - -o /dev/null -H 'Origin: https://tommiwe.github.io' 'https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::harmonie::surface::point::timevaluepair&latlon=60.2,24.96&parameters=Temperature' | grep -iE '^HTTP|access-control' || true
+          curl -sS -D - -o /dev/null -H 'Origin: https://tommiwe.github.io' 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/24.96,60.20;24.95,60.17' | grep -iE '^HTTP|access-control' || true
+      - name: Commit the data
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add study/web/data/weather.js
+          git diff --cached --quiet || git commit -m "Add FMI observations for the study days"
+          git push
