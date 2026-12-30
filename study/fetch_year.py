@@ -19,7 +19,7 @@ for s in STATIONS:
     total = {n: {} for n in PARAMETERS.values()}
     start = dt.datetime(2026, 1, 1)
     while start < dt.datetime(2026, 12, 30):
-        end = min(start + dt.timedelta(days=20), dt.datetime(2026, 12, 30))
+        end = min(start + dt.timedelta(days=6), dt.datetime(2026, 12, 30))
         for n, rows in span(s["id"], start, end).items():
             total[n].update(dict(rows))
         start = end
