@@ -1,4 +1,4 @@
-"""Downloads FMI observations for the first Monday of each month of 2026 into study/web/data."""
+"""Downloads FMI observations for the six study days into study/web/data."""
 import datetime as dt
 import json
 import math
@@ -15,11 +15,6 @@ STATIONS = [
 PARAMETERS = {"t2m": "temp", "ws_10min": "wind", "wd_10min": "dir", "r_1h": "rain"}
 WML = "{http://www.opengis.net/waterml/2.0}"
 GML_ID = "{http://www.opengis.net/gml/3.2}id"
-
-
-def first_monday(month):
-    day = dt.date(2026, month, 1)
-    return day + dt.timedelta(days=(7 - day.weekday()) % 7)
 
 
 def fetch(url):
@@ -54,12 +49,20 @@ def observations(station, day):
     return series
 
 
+# Six weekdays of 2026 chosen to differ from each other as much as possible.
+STUDY_DAYS = [
+    "2026-01-05",  # hard frost, dry, dark
+    "2026-07-31",  # warm, heavy showers at some departure times on the way home
+    "2026-08-03",  # warm and dry
+    "2026-10-06",  # mild, dry, very windy
+    "2026-11-02",  # cool, light rain
+    "2026-12-11",  # just below zero, wet and windy, dark
+]
+
 days = {}
-for month in range(1, 13):
-    day = first_monday(month)
-    days[day.isoformat()] = [observations(s["id"], day) for s in STATIONS]
-    counts = [{k: len(v) for k, v in s.items()} for s in days[day.isoformat()]]
-    print(day, counts)
+for date in STUDY_DAYS:
+    days[date] = [observations(s["id"], dt.date.fromisoformat(date)) for s in STATIONS]
+    print(date, [{k: len(v) for k, v in s.items()} for s in days[date]])
 
 # Every morning and afternoon must be covered by at least one station for every quantity.
 for date, stations in days.items():
