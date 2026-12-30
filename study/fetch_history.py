@@ -71,6 +71,7 @@ for date, stations in days.items():
             print(f"WARNING {date} {name}: no observation at UTC hours {missing}")
 
 out = Path(__file__).parent / "web" / "data" / "weather.js"
+out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(
     "// FMI open data (observations), CC BY 4.0. Written by study/fetch_history.py.\n"
     "window.HISTORY = " + json.dumps({"stations": STATIONS, "days": days}, separators=(",", ":")) + ";\n"
