@@ -1,10 +1,12 @@
 """Opens the published study in a real browser and checks the live map, forecast and routing."""
+import os
 import sys
 import time
 import urllib.request
 from playwright.sync_api import sync_playwright
 
-URL = "https://tommiwe.github.io/Commuther/"
+# Set STUDY_URL to check another copy, such as one served locally.
+URL = os.environ.get("STUDY_URL") or "https://tommiwe.github.io/Commuther/"
 
 for attempt in range(40):
     try:

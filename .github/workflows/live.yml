@@ -2,6 +2,11 @@ name: Check published study
 
 on:
   workflow_dispatch:
+    inputs:
+      local:
+        description: Check the files in this branch instead of the published page
+        type: boolean
+        default: false
   push:
     branches: [evaluation]
     paths: [study/live_check.py, .github/workflows/live.yml]
@@ -12,4 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q playwright && playwright install --with-deps chromium
+      - name: Serve this branch's copy
+        if: github.event_name == 'push' || inputs.local
+        run: |
+          python -m http.server 8000 -d study/web &
+          echo "STUDY_URL=http://localhost:8000/" >> "$GITHUB_ENV"
       - run: python study/live_check.py
