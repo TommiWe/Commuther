@@ -12,7 +12,8 @@
   const range = (rides, f, digits) => {
     const v = rides.filter(Boolean).map(f);
     if (!v.length) return "–";
-    const lo = Math.min(...v).toFixed(digits), hi = Math.max(...v).toFixed(digits);
+    const fix = x => x.toFixed(digits).replace(/^-(?=0(\.0+)?$)/, "");
+    const lo = fix(Math.min(...v)), hi = fix(Math.max(...v));
     return lo === hi ? lo : `${lo} … ${hi}`;
   };
   const results = windows.map(w => dates.map(date => {
